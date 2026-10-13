@@ -14,7 +14,6 @@ def main():
         
         city = st.text_input('Search City', placeholder = '🔍 Search for a city! Do not include hifens nor pontuation', label_visibility = 'collapsed')
        
-
         submitted = st.form_submit_button('Enter')
 
     
@@ -22,6 +21,8 @@ def main():
         try:
             if not city.isalpha():
                 raise ValueError('The city name can only have letters')
+
+            st.session_state['current_city'] = city
 
             st.switch_page('Pages/weather_card.py')
 
