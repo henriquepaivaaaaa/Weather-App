@@ -1,22 +1,44 @@
 import streamlit as st
 import pandas as pd 
+import datetime as dt
 
 
+TODAY = dt.datetime.now()
+MONTHS = {
+    1: "January", 2: "February", 3: "March", 4: "April",
+    5: "May", 6: "June", 7: "July", 8: "August",
+    9: "September", 10: "October", 11: "November", 12: "December"
+}
 
 def main():
+    with st.container():
+        configuration()
+        col1_cont1, col2_cont2 = st.columns([4,2])
 
-    configuration()
+        with col1_cont1:
+            st.header('Weather Application ☀️')
+            
 
-    st.header('Weather Application ☀️')
+            date = st.date_input('Choose a date 🗓️',format = 'YYYY-MM-DD', value = dt.date.today(), width = 120)
 
-
-    with st.form("Search city"):
+        clock_display(col2_cont2)             
         
-        city = st.text_input('Search City', placeholder = '🔍 Search for a city! Do not include hifens nor pontuation', label_visibility = 'collapsed')
-       
-        submitted = st.form_submit_button('Enter')
+
+    st.session_state['date'] = date
 
     
+    with st.form("Search city"):
+        col1, col2 = st.columns([4,1])
+
+        with col1:
+            city = st.text_input('Search City', placeholder = '🔍 Search for a city! Do not include hifens nor pontuation', label_visibility = 'collapsed')
+        with col2:
+            submitted = st.form_submit_button('🔍', shortcut = 'Enter')
+
+
+    st.divider()
+
+
     if submitted and city.strip():
         try:
             if not city.isalpha():
@@ -28,6 +50,11 @@ def main():
 
         except Exception as e:
             st.warning(f'{e}')
+
+
+
+
+
 
 
 def configuration():
@@ -47,9 +74,88 @@ def configuration():
             [data-testid="collapsedControl"] {
                 display: none;
             }
+
+            [data-testid="stForm"]{
+                
+            }
+
+            [data-testid="stTextInput"] input {
+                height: 48px;
+                min-height: 48px;
+                box-sizing: border-box;
+            }
+            
+            [data-testid = "stFormSubmitButton"] button {
+                background-color: #477BFA;
+                color: white;
+                border: none;
+                border-radius: 14px;
+                padding: 0.65rem 1.5rem;
+                font-size: 14px;
+                height: 48px;
+                margin = 0;
+                border-sizing: border-box;
+                font-weight: 600;
+                min-height: 48px;
+                box-shadow: 0 4px 10px rgba(71, 123, 250, 0.25);
+                transition: all 0.2s ease;
+            }
+
+            [data-testid = "stFormSubmitButton"] button:hover{
+                background-color: #5d89f5;
+                color: white;
+                box-shadow: 0 5px 12px rgba(71, 123, 250, 0.35);
+            }
+
+            .clock-card {
+             background-color: #edf2ff;
+             border-radius: 16px;
+             padding: 12px 16px;
+             display: flex;
+             align-items: center;
+             gap: 12px;
+             color: #263653;
+            }
+                
+            .clock-icon {
+             font-size: 34px;
+             line-height: 1;
+            }
+                
+            .clock-time {
+             font-size: 26px;
+             font-weight: 700;
+             line-height: 1.2;
+            }
+                
+            .clock-date {
+             font-size: 12px;
+             color: #52627d;
+             margin-top: 3px;
+            }
         </style>
     """, unsafe_allow_html=True)
 
+    
+
+
+
+@st.fragment(run_every="60s")
+def clock_display(column):
+    with column:
+        now = dt.datetime.now()
+
+        st.markdown(f"""
+            <div class="clock-card">
+                <div class="clock-icon">🕒</div>
+                <div>
+                    <div class="clock-time">{now.strftime('%H:%M')}</div>
+                    <div class="clock-date">
+                        {now.strftime('%A, %d %b %Y')}
+                    </div>
+                </div>
+            </div>
+        """, unsafe_allow_html=True)
 
 
 if __name__ == "__main__":

@@ -11,12 +11,16 @@ configuration()
 WEATHER = {'Sunny' :'☀️', 'Sunny with clouds': '⛅','Rainy' : '🌧️','Rainy thunderstorm' : '🌩️','Freezing cold' : '❄️','Snowing' : '🌨️','Foggy' : '🌫️'}
 
 KEY = os.getenv('WEATHER_API_KEY')
-CITY = st.session_state["current_city"]
+CITY = st.session_state['current_city']
+DATE = st.session_state['date']
 
 
 current = requests.get(f'http://api.weatherapi.com/v1/current.json?key={KEY}&q={CITY}&aqi=no').json()
 
-forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={CITY}&days=10&aqi=no&alerts=no').json()
+forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={CITY}&days=5&aqi=no&alerts=no').json()
+
+hourly = requests.get(f'http://api.weatherapi.com/v1/history.json?key={KEY}&q={CITY}&dt={DATE}').json()
+
 
 def main():
     
