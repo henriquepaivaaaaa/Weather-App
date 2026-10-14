@@ -1,6 +1,9 @@
 import streamlit as st
 import pandas as pd 
 import datetime as dt
+import requests
+import os 
+from dotenv import load_dotenv
 
 
 TODAY = dt.datetime.now()
@@ -9,6 +12,16 @@ MONTHS = {
     5: "May", 6: "June", 7: "July", 8: "August",
     9: "September", 10: "October", 11: "November", 12: "December"
 }
+
+FAVORITE = {'Paris' : 'France', 'New York' : 'United States', 'Rome' : 'Italy', 'London' : 'United Kingdom', 'Tokyo': 'Japan'}
+WEATHER = {'Sunny' :'☀️', 'Sunny with clouds': '⛅','Rainy' : '🌧️','Rainy thunderstorm' : '🌩️','Freezing cold' : '❄️','Snowing' : '🌨️','Foggy' : '🌫️'}
+
+
+load_dotenv()
+
+KEY = os.getenv('WEATHER_API_KEY')
+
+collumn = []
 
 def main():
     with st.container():
@@ -36,9 +49,7 @@ def main():
             submitted = st.form_submit_button('🔍', shortcut = 'Enter')
 
 
-    st.divider()
-
-
+   
     if submitted and city.strip():
         try:
             if not city.isalpha():
@@ -51,6 +62,36 @@ def main():
         except Exception as e:
             st.warning(f'{e}')
 
+
+    st.divider()
+
+    st.header('Favorite Cities ⭐')
+
+    for i in range(5):
+        collumn.append(st.collumns(2))
+
+
+
+    for i in range(5):
+        weather_info = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={FAVORITE[i]}&days=1&aqi=no&alerts=no').json()
+        
+        curr_temp = weather_info['current']['temp_c']
+        feel_temp = weather_info['current']['feelslike_c']
+        max_temp = weather_info['forecast']['forecastday']['day']['maxtemp_c']
+        min_temp = weather_info['forecast']['forecastday']['day']['mintemp_c']
+        state = WEATHER[weather_info['current']['text']] 
+
+        with collumn[i]:
+            st.image()
+
+            st.header(f'{FAVORITE[i]}')
+            st.subheader(f'{FAVORITE[FAVORITE[i]]}')
+            st.write(state)
+            st.write(f'{curr_temp}°C')
+            st.write(f'↑ {max_temp}°C')
+            st.write(f'↓ {min_temp}°C')
+            
+    
 
 
 
@@ -137,7 +178,6 @@ def configuration():
     """, unsafe_allow_html=True)
 
     
-
 
 
 @st.fragment(run_every="60s")
