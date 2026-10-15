@@ -80,11 +80,11 @@ def main():
         min_temp = weather_info['forecast']['forecastday']['day']['mintemp_c']
         state = WEATHER[weather_info['current']['condition']['code']] 
         icon = weather_info['current']['condition']['icon']
-        is_day = weather_info['current']['is_day']
+        daytime = weather_info['current']['is_day']
 
         with collumn[i]:
             with st.container(2):
-                if is_day == 0:
+                if daytime == 0:
                     st.image(f'Imagens/{FAVORITE[i]}_Night.jpeg')
                 else:
                     if state in WEATHER['Sunny']:

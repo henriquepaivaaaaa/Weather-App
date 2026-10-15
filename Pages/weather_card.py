@@ -3,9 +3,8 @@ import pandas as pd
 import requests
 import os 
 from dotenv import load_dotenv
-from app import configuration
+from app import configuration, convert_date
 import datetime as dt
-from weather_card import convert_date
 
 load_dotenv()
 configuration()
@@ -16,6 +15,9 @@ CITY = st.session_state['current_city']
 
 forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={CITY}&days=5&aqi=no&alerts=no').json()
 
+country = forecast['location']['country']
+
+state = forecast['forecast']['forecastday']['condition']['text']
 T_current = forecast['current']['temp_c']
 T_feel = forecast['current']['feelslike_c']
 T_max = forecast['forecast']['forecastday']['day']['maxtemp_c']
@@ -26,15 +28,70 @@ rain_chance = forecast['current']['chance_of_rain']
 precipitation_mm = forecast['current']['precip_mm']
 date = convert_date(dt.datetime.strptime(forecast['Date'], '%Y-%m-%d'))
 _, hour = forecast['location']['localtime'].split(" ")
+weather_icon = forecast['forecast']['forecastday']['condition']['icon']
+
+daytime = forecast['current']['is_day']
+sunrise_time = forecast['forecast']['astro']['sunrise']
+sunset_time = forecast['forecast']['astro']['sunset']
+
+
+
 
 def main():
     
-    if st.button('⬅ Back'):
-        st.switch_page('app.py')
+    with st.container():
+        col1, col2, col3 = st.columns([2,2,1.5])
+        with col1:
+            st.header(f'{CITY}')
+            st.subheader(f'{country}')
+            st.markdown(weather_icon)
+        with col2:
+            st.header(f'{T_current}°C')
+            st.subheader(f'↑{T_max}°C ↓{T_min}°C')
+            st.subheader(f'{state}')
+            st.markdown(f'Feels like {T_feel}°C')
+
+        with col3:
+            st.header(f'{date}')
+            st.subheader(f'{hour}')
+            with st.container():
+                col1, col2 = st.columns([0.5,2.5])
+                with col1:
+                    st.markdown('💧')
+                    st.markdown('💨')
+                    st.markdown('☔')
+                    if daytime == 1:
+                        st.markdown('🌅')
+                    else:
+                        st.markdown('🌄')
+
+                with col2:
+                    st.header('Humidity')
+                    st.subheader(f'{humidity}%')
+                    st.header('Wind')
+                    st.subheader(f'{wind_speed}km/h')
+                    st.header('Chance of rain')
+                    st.subheader(f'{rain_chance}')
+                    if daytime == 1:
+                        st.header('Sunset')
+                        st.subheader(f'{sunset_time}')
+                    else:
+                        st.header('Sunrise')
+                        st.subheader(f'{sunrise_time}')
+
+    with st.container():
+        col = st.columns(5)
+        for i in range(6):
+            _,time_hour = forecast['forecast']['forecastday']['hour'][i]['time'].split(' ')
+            icon_hour = forecast['forecast']['forecastday']['hour'][i]['condition']['icon']
+            temp_hour = forecast['forecast']['forecastday']['hour'][i]['temp_c']
+            with col[0]:
+                st.markdown(f'{time_hour}')
+                st.markdown(f'{icon_hour}')
+                st.markdown(f'{temp_hour}°C')
 
 
-
-
+        
 
 
 if __name__ == "__main__":
