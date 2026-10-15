@@ -8,11 +8,6 @@ import regex as re
 
 
 TODAY = dt.datetime.now()
-MONTHS = {
-    1: "January", 2: "February", 3: "March", 4: "April",
-    5: "May", 6: "June", 7: "July", 8: "August",
-    9: "September", 10: "October", 11: "November", 12: "December"
-}
 
 FAVORITE = {'Paris' : 'France', 'New York' : 'United States', 'Rome' : 'Italy', 'London' : 'United Kingdom', 'Tokyo': 'Japan'}
 WEATHER = {
@@ -42,14 +37,14 @@ def main():
         clock_display(col2_cont2)             
         
 
-    st.session_state['date'] = date
+    #st.session_state['date'] = date
 
     
     with st.form("Search city"):
         col1, col2 = st.columns([4,1])
 
         with col1:
-            city = st.text_input('Search City', placeholder = '🔍 Search for a city! Do not include hifens nor pontuation', label_visibility = 'collapsed')
+            city = st.text_input('Search City', placeholder = '🔍 Search for a city! Do not include hifens nor pontuation ! Dont add spaces in front or before the city name', label_visibility = 'collapsed')
         with col2:
             submitted = st.form_submit_button('🔍', shortcut = 'Enter')
 
@@ -60,7 +55,7 @@ def main():
             if not city.isalpha():
                 raise ValueError('The city name can only have letters')
 
-            st.session_state['current_city'] = city
+            st.session_state['current_city'] = city.replace(' ', '+')
 
             st.switch_page('Pages/weather_card.py')
 
@@ -243,15 +238,15 @@ def color_pallete(time: str):
             secondary_text_color = '#94A3B8' 
             border_color = '#334155'
             input_color = '#0B1220' 
-            
+
+        
+        return background_color, card_color, secondary_color, primary_color ,accent_color, text_color, secondary_text_color, border_color, input_color 
+
 
     except Exception as e:
-        st.warning(f'{e}')
-
+        raise ValueError('Incorrect time')
     
-    return background_color, card_color, secondary_color, primary_color ,accent_color, text_color, secondary_text_color, border_color, input_color 
-
-
+    
 
 @st.fragment(run_every="60s")
 def clock_display(column):
@@ -269,6 +264,18 @@ def clock_display(column):
                 </div>
             </div>
         """, unsafe_allow_html=True)
+
+
+
+def convert_date(date):
+    try:
+        complete_date = date.strftime('%a, %d %b %Y')
+
+        return complete_date
+    
+    except Exception as e:
+        raise ValueError('Incorrect date data type --- date needs to be a datetime object')
+
 
 
 if __name__ == "__main__":
