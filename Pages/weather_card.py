@@ -17,18 +17,18 @@ forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q
 
 country = forecast['location']['country']
 
-state = forecast['forecast']['forecastday']['condition']['text']
+state = forecast['forecast']['forecastday'][0]['condition']['text']
 T_current = forecast['current']['temp_c']
 T_feel = forecast['current']['feelslike_c']
-T_max = forecast['forecast']['forecastday']['day']['maxtemp_c']
-T_min = forecast['forecast']['forecastday']['day']['mintemp_c']
+T_max = forecast['forecast']['forecastday'][0]['day']['maxtemp_c']
+T_min = forecast['forecast']['forecastday'][0]['day']['mintemp_c']
 humidity = forecast['current']['humidity']
 wind_speed = forecast['current']['wind_kph']
 rain_chance = forecast['current']['chance_of_rain']
 precipitation_mm = forecast['current']['precip_mm']
 date = convert_date(dt.datetime.strptime(forecast['Date'], '%Y-%m-%d'))
 _, hour = forecast['location']['localtime'].split(" ")
-weather_icon = forecast['forecast']['forecastday']['condition']['icon']
+weather_icon = forecast['forecast']['forecastday'][0]['condition']['icon']
 
 daytime = forecast['current']['is_day']
 sunrise_time = forecast['forecast']['astro']['sunrise']
@@ -82,16 +82,39 @@ def main():
     with st.container():
         col = st.columns(5)
         for i in range(6):
-            _,time_hour = forecast['forecast']['forecastday']['hour'][i]['time'].split(' ')
-            icon_hour = forecast['forecast']['forecastday']['hour'][i]['condition']['icon']
-            temp_hour = forecast['forecast']['forecastday']['hour'][i]['temp_c']
+            _,time_hour = forecast['forecast']['forecastday'][0]['hour'][i]['time'].split(' ')
+            icon_hour = forecast['forecast']['forecastday'][0]['hour'][i]['condition']['icon']
+            temp_hour = forecast['forecast']['forecastday'][0]['hour'][i]['temp_c']
             with col[0]:
                 st.markdown(f'{time_hour}')
                 st.markdown(f'{icon_hour}')
                 st.markdown(f'{temp_hour}°C')
 
 
-        
+    with st.container():
+        col1, col2 = st.columns([3,1])
+        with col1:
+            st.header('5 Day Forecast ☀️')
+        with col2:
+            st.headr(f'{CITY}')
+
+    with st.container():
+        col = st.columns(5)
+        for i in range(6):
+            day_week = dt.datetime.strptime(forecast['forecast']['forecastday'][i]['date'], '%Y-%m-%d').strftime('%a')
+            day_month = dt.datetime.strptime(forecast['forecast']['forecastday'][i]['date'], '%Y-%m-%d').strftime('%d %b')
+            day_icon = forecast['forecast']['forecastday'][i]['day']['condition']['icon']
+            day_temp_curr = forecast['forecast']['forecastday'][i]['day']['avgtemp_c']
+            day_max_temp = forecast['forecast']['forecastday'][i]['day']['maxtemp_c']
+            day_min_temp = forecast['forecast']['forecastday'][i]['day']['mintem_c']
+
+            with col[i]:
+                st.header(f'{day_week}')
+                st.subheader(f'{day_month}')
+                st.markdown(f'{day_icon}')
+                st.markdown(f'{day_temp_curr}')
+                st.markdown(f'{f'↑{day_max_temp}°C ↓{day_min_temp}°C'}')
+
 
 
 if __name__ == "__main__":

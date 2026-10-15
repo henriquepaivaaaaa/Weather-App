@@ -65,7 +65,7 @@ def main():
 
     st.divider()
 
-    st.header('Favorite Cities ⭐')
+    st.header('Popular Cities ⭐')
 
     for i in range(5):
         collumn.append(st.collumns(2))
@@ -76,8 +76,8 @@ def main():
         weather_info = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={FAVORITE[i]}&days=1&aqi=no&alerts=no').json()
         
         curr_temp = weather_info['current']['temp_c']
-        max_temp = weather_info['forecast']['forecastday']['day']['maxtemp_c']
-        min_temp = weather_info['forecast']['forecastday']['day']['mintemp_c']
+        max_temp = weather_info['forecast']['forecastday'][0]['day']['maxtemp_c']
+        min_temp = weather_info['forecast']['forecastday'][0]['day']['mintemp_c']
         state = WEATHER[weather_info['current']['condition']['code']] 
         icon = weather_info['current']['condition']['icon']
         daytime = weather_info['current']['is_day']
