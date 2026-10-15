@@ -38,6 +38,9 @@ sunset_time = forecast['forecast']['astro']['sunset']
 
 
 def main():
+    if st.button('← Back'):
+        st.switch_page('app.py')
+
     
     with st.container():
         col1, col2, col3 = st.columns([2,2,1.5])

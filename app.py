@@ -9,7 +9,7 @@ import regex as re
 
 TODAY = dt.datetime.now()
 
-FAVORITE = {'Paris' : 'France', 'New York' : 'United States', 'Rome' : 'Italy', 'London' : 'United Kingdom', 'Tokyo': 'Japan'}
+FAVORITE = {'Paris' : 'France', 'New+York' : 'United States', 'Rome' : 'Italy', 'London' : 'United Kingdom', 'Tokyo': 'Japan'}
 WEATHER = {
     'Sunny': [1000, 1003],
     'Cloudy': [1006, 1009, 1012, 1015, 1018, 1021, 1024, 1027, 1030, 1033, 1036, 1039, 1042, 1045, 1048, 1135, 1147],
@@ -67,45 +67,47 @@ def main():
 
     st.header('Popular Cities ⭐')
 
-    for i in range(5):
-        collumn.append(st.collumns(2))
+    
 
+    with st.container():
+        col = st.columns(2)
 
-
-    for i in range(5):
-        weather_info = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={FAVORITE[i]}&days=1&aqi=no&alerts=no').json()
+        for cityy in FAVORITE:
         
-        curr_temp = weather_info['current']['temp_c']
-        max_temp = weather_info['forecast']['forecastday'][0]['day']['maxtemp_c']
-        min_temp = weather_info['forecast']['forecastday'][0]['day']['mintemp_c']
-        state = WEATHER[weather_info['current']['condition']['code']] 
-        icon = weather_info['current']['condition']['icon']
-        daytime = weather_info['current']['is_day']
-
-        with collumn[i]:
-            with st.container(2):
-                if daytime == 0:
-                    st.image(f'Imagens/{FAVORITE[i]}_Night.jpeg')
-                else:
-                    if state in WEATHER['Sunny']:
-                        st.image(f'Imagens/{FAVORITE[i]}_Sunny.jpeg')
+            weather_info = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={cityy}&days=1&aqi=no&alerts=no').json()
+        
+            curr_temp = weather_info['current']['temp_c']
+            max_temp = weather_info['forecast']['forecastday'][0]['day']['maxtemp_c']
+            min_temp = weather_info['forecast']['forecastday'][0]['day']['mintemp_c']
+            state = weather_info['current']['condition']['code']
+            icon = weather_info['current']['condition']['icon']
+            daytime = weather_info['current']['is_day']
+        
+            for i in range(5):
+                with col[i]:
+                    with st.container():
+                        if daytime == 0:
+                            st.image(f'Imagens/{cityy}_Night.jpeg')
+                        else:
+                            if state in WEATHER['Sunny']:
+                                st.image(f'Imagens/{cityy}_Sunny.jpeg')
                     
-                    elif state in WEATHER['Cloudy']:
-                        st.image(f'Imagens/{FAVORITE[i]}_Cloudy.jpeg')
+                            elif state in WEATHER['Cloudy']:
+                                st.image(f'Imagens/{cityy}_Cloudy.jpeg')
                     
-                    elif state in WEATHER['Rainy']:
-                        st.image(f'Imagens/{FAVORITE[i]}_Rainy.jpeg')
+                            elif state in WEATHER['Rainy']:
+                                st.image(f'Imagens/{cityy}_Rainy.jpeg')
                     
-                    else:
-                        st.image(f'Imagens/{FAVORITE[i]}_Snowy.jpeg')
+                            else:
+                                st.image(f'Imagens/{cityy}_Snowy.jpeg')
                 
-                st.header(f'{FAVORITE[i]}')
-                st.subheader(f'{FAVORITE[FAVORITE[i]]}')
-                st.write(state)
-                st.write(icon)
-                st.write(f'{curr_temp}°C')
-                st.write(f'↑ {max_temp}°C')
-                st.write(f'↓ {min_temp}°C')
+                        st.header(f'{cityy}')
+                        st.subheader(f'{FAVORITE[cityy]}')
+                        st.write(state)
+                        st.write(icon)
+                        st.write(f'{curr_temp}°C')
+                        st.write(f'↑ {max_temp}°C')
+                        st.write(f'↓ {min_temp}°C')
             
     
 
