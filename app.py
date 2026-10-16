@@ -4,10 +4,17 @@ import datetime as dt
 import requests
 import os 
 from dotenv import load_dotenv
+from pathlib import Path
+import base64 
 import regex as re
+from library import color_pallete, icon_url, clock_display
+
+
 
 
 TODAY = dt.datetime.now()
+
+
 
 FAVORITE_COUNTRY = {'Paris' : 'France', 'New+York' : 'United States', 'Rome' : 'Italy', 'London' : 'United Kingdom', 'Tokyo': 'Japan'}
 FAVORITE_CITY = ['Paris', 'New+York', 'Rome', 'London', 'Tokyo']
@@ -24,16 +31,19 @@ KEY = os.getenv('WEATHER_API_KEY')
 
 collumn = []
 
+background_color, card_color, secondary_color, primary_color ,accent_color, text_color, secondary_text_color, border_color, input_color, on_primary = color_pallete(dt.datetime.now().strftime('%H:%M'))
+
+
 def main():
-    with st.container():
-        configuration()
-        col1_cont1, col2_cont2 = st.columns([4,2])
+    configuration()
+
+    with st.container(key='app_header'):
+        col1_cont1, col2_cont2 = st.columns([1.7,1], gap = 'medium', vertical_alignment='center')
 
         with col1_cont1:
-            st.header('Weather Application ☀️')
+            st.markdown('## Weather Application ☀️')
             
-
-            date = st.date_input('Choose a date 🗓️',format = 'YYYY-MM-DD', value = dt.date.today(), width = 120)
+            date = st.date_input('Choose a date 🗓️',format = 'YYYY-MM-DD', value = dt.date.today(), width = 180)
 
         clock_display(col2_cont2)             
         
@@ -42,12 +52,12 @@ def main():
 
     
     with st.form("Search city"):
-        col1, col2 = st.columns([4,1])
+        col1, col2 = st.columns([5,1], gap = 'small', vertical_alignment='center')
 
         with col1:
             city = st.text_input('Search City', placeholder = '🔍 Search for a city! Do not include hifens nor pontuation ! Dont add spaces in front or before the city name', label_visibility = 'collapsed')
         with col2:
-            submitted = st.form_submit_button('🔍', shortcut = 'Enter')
+            submitted = st.form_submit_button('🔍', shortcut = 'Enter', use_container_width = True)
 
 
    
@@ -66,12 +76,18 @@ def main():
 
     st.divider()
 
-    st.header('Popular Cities ⭐')
+    st.markdown(
+        """<div class="popular-section-heading">
+            <div class="popular-section-title">Popular Cities ⭐</div>
+            <div class="popular-section-subtitle">Quickly check the current weather for some of the world's most visited cities.</div>
+        </div>""",
+        unsafe_allow_html=True
+    )
 
     
 
-    with st.container():
-        col = st.columns(5)
+    with st.container(key='popular_cities'):
+        col = st.columns(5, gap='small')
 
         for i in range(5):
         
@@ -87,202 +103,102 @@ def main():
         
             
             with col[i]:
-                with st.container():
-                    if daytime == 0:
-                        st.image(f'Imagens/{FAVORITE_CITY[i]}_Night.jpg')
-                    else:
-                        if state in WEATHER['Sunny']:
-                            st.image(f'Imagens/{FAVORITE_CITY[i]}_Sunny.jpg')
-                    
-                        elif state in WEATHER['Cloudy']:
-                            st.image(f'Imagens/{FAVORITE_CITY[i]}_Cloudy.jpg')
-                    
-                        elif state in WEATHER['Rainy']:
-                            st.image(f'Imagens/{FAVORITE_CITY[i]}_Rainy.jpg')
-                    
+                with st.container(key=f'city_{i}'):
+                    with st.container(key=f'photo_{i}'):
+                        if daytime == 0:
+                            st.image(f'Imagens/{FAVORITE_CITY[i]}_Night.jpg')
                         else:
-                            st.image(f'Imagens/{FAVORITE_CITY[i]}_Snowy.jpg')
-                
-                    st.header(f'{FAVORITE_CITY[i]}')
-                    st.subheader(f'{FAVORITE_COUNTRY[FAVORITE_CITY[i]]}')
-                    st.write(actual_state)
-                    st.image(f'{icon}')
-                    st.write(f'{curr_temp}°C')
-                    st.write(f'↑ {max_temp}°C')
-                    st.write(f'↓ {min_temp}°C')
-            
-    
+                            if state in WEATHER['Sunny']:
+                                st.image(f'Imagens/{FAVORITE_CITY[i]}_Sunny.jpg')
+                    
+                            elif state in WEATHER['Cloudy']:
+                                st.image(f'Imagens/{FAVORITE_CITY[i]}_Cloudy.jpg')
+                    
+                            elif state in WEATHER['Rainy']:
+                                st.image(f'Imagens/{FAVORITE_CITY[i]}_Rainy.jpg')
+                    
+                            else:
+                                st.image(f'Imagens/{FAVORITE_CITY[i]}_Snowy.jpg')
 
 
+                    with st.container(key = f'info_{i}'):
+                        st.markdown(
+                            f'''<div class="city-meta">
+                                <div class="city-name">{FAVORITE_CITY[i].replace('+', ' ')}</div>
+                                <div class="city-country">{FAVORITE_COUNTRY[FAVORITE_CITY[i]]}</div>
+                                <div class="city-condition">{actual_state}</div>
+                            </div>''',
+                            unsafe_allow_html=True
+                        )
 
+
+                    with st.container(key = f'current_{i}'):
+                        icon_col, temp_col = st.columns([1,2], vertical_alignment='center', gap = 'small')
+                        with icon_col:
+                            st.image(icon, width = 46)
+                        with temp_col: 
+                            st.markdown(f'<div class="city-temperature">{curr_temp:.1f}°C</div>', unsafe_allow_html=True)
+
+                    with st.container(key = f'range_{i}'):
+                        max_col, min_col = st.columns(2, gap = 'small')
+                        with max_col:
+                            st.markdown(f'<div class="city-high">↑ {max_temp:.1f}°C</div>', unsafe_allow_html=True)
+                        with min_col:
+                            st.markdown(f'<div class="city-low">↓ {min_temp:.1f}°C</div>', unsafe_allow_html=True)
 
 def configuration():
-    
-    st.set_page_config(page_title = 'Weather Application ☀️', layout = 'centered', initial_sidebar_state = 'collapsed')
+    st.set_page_config(
+        page_title='Weather Application ☀️',
+        layout='wide',
+        initial_sidebar_state='collapsed'
+    )
 
-    st.markdown("""
-        <style>
-            [data-testid="stSidebar"] {
-                display: none;
-            }
-    
-            [data-testid="stSidebarNav"] {
-                display: none;
-            }
-    
-            [data-testid="collapsedControl"] {
-                display: none;
-            }
+    with open('weather.css', 'r', encoding='utf-8') as file:
+        css = file.read()
 
-            [data-testid="stForm"]{
-                
-            }
+    current_hour = dt.datetime.now().hour
+    if 6 <= current_hour <= 11:
+        background_name = 'morning_time.jpg'
+        overlay = 'linear-gradient(180deg, rgba(255,248,232,.10), rgba(255,243,209,.24))'
+    elif 12 <= current_hour <= 18:
+        background_name = 'day_time.jpg'
+        overlay = 'linear-gradient(180deg, rgba(243,247,255,.08), rgba(243,247,255,.20))'
+    else:
+        background_name = 'night_time.jpg'
+        overlay = 'linear-gradient(180deg, rgba(5,15,35,.16), rgba(5,15,35,.28))'
 
-            [data-testid="stTextInput"] input {
-                height: 48px;
-                min-height: 48px;
-                box-sizing: border-box;
-            }
-            
-            [data-testid = "stFormSubmitButton"] button {
-                background-color: #477BFA;
-                color: white;
-                border: none;
-                border-radius: 14px;
-                padding: 0.65rem 1.5rem;
-                font-size: 14px;
-                height: 48px;
-                margin = 0;
-                border-sizing: border-box;
-                font-weight: 600;
-                min-height: 48px;
-                box-shadow: 0 4px 10px rgba(71, 123, 250, 0.25);
-                transition: all 0.2s ease;
-            }
+    # Background images can remain in Imagens/ or static/Imagens/.
+    image_path = Path('Imagens') / background_name
+    if not image_path.is_file():
+        image_path = Path('static') / 'Imagens' / background_name
 
-            [data-testid = "stFormSubmitButton"] button:hover{
-                background-color: #5d89f5;
-                color: white;
-                box-shadow: 0 5px 12px rgba(71, 123, 250, 0.35);
-            }
+    if image_path.is_file():
+        image_data = base64.b64encode(image_path.read_bytes()).decode('ascii')
+        background_image = f'url("data:image/jpeg;base64,{image_data}")'
+        background_value = f'{overlay}, {background_image}'
+    else:
+        background_value = background_color
 
-            .clock-card {
-             background-color: #edf2ff;
-             border-radius: 16px;
-             padding: 12px 16px;
-             display: flex;
-             align-items: center;
-             gap: 12px;
-             color: #263653;
-            }
-                
-            .clock-icon {
-             font-size: 34px;
-             line-height: 1;
-            }
-                
-            .clock-time {
-             font-size: 26px;
-             font-weight: 700;
-             line-height: 1.2;
-            }
-                
-            .clock-date {
-             font-size: 12px;
-             color: #52627d;
-             margin-top: 3px;
-            }
-        </style>
-    """, unsafe_allow_html=True)
+    theme = f"""
+    :root {{
+        --bg: {background_color};
+        --card: {card_color};
+        --secondary: {secondary_color};
+        --primary: {primary_color};
+        --accent: {accent_color};
+        --text: {text_color};
+        --text2: {secondary_text_color};
+        --border: {border_color};
+        --input: {input_color};
+        --on-primary: {on_primary};
+        --page-bg: {background_value};
+        --panel-bg: color-mix(in srgb, {card_color} 86%, transparent);
+        --panel-border: color-mix(in srgb, {border_color} 78%, transparent);
+        --panel-shadow: 0 16px 40px rgba(15, 23, 42, .16);
+    }}
+    """
 
-
-
-def color_pallete(time: str):
-    try:
-        match = re.fullmatch(r'([01][0-9]|[2][0-3])\:([0-5][0-9])', time)
-        if match:
-            hour = match.group(1)
-        else:
-            raise ValueError('Incorrect time format')
-
-        #Manhã
-        if 6 <= int(hour) <= 11:
-            background_color = '#FFF8E8'
-            card_color = '#FFF3D1'
-            secondary_color = '#FFE6A3' 
-            primary_color = '#E5A12A' 
-            accent_color = '#D48806'  
-            text_color = '#1F2937'   
-            secondary_text_color = '#6B7280'   
-            border_color = '#F3E2B6'  
-            input_color = '#FFFDF5'  
-        
-        #Tarde
-        elif 12 <= int(hour) <= 18:
-            background_color = '#F3F7FF' 
-            card_color = '#EAF2FF'
-            secondary_color = '#C9DCFF' 
-            primary_color = '#477BFA'
-            accent_color = '#2563EB' 
-            text_color = '#1E3A8A'  
-            secondary_text_color = '#64748B'  
-            border_color = '#D7E3FF' 
-            input_color = '#FFFFFF'
-        
-        #Noite
-        else:
-            background_color = '#0F172A'  
-            card_color = '#1E293B'
-            secondary_color = '#1E3A5F'  
-            primary_color = '#8EAFFF'
-            accent_color = '#60A5FA'
-            text_color = '#E5E7EB' 
-            secondary_text_color = '#94A3B8' 
-            border_color = '#334155'
-            input_color = '#0B1220' 
-
-        
-        return background_color, card_color, secondary_color, primary_color ,accent_color, text_color, secondary_text_color, border_color, input_color 
-
-
-    except Exception as e:
-        raise ValueError('Incorrect time')
-    
-
-
-def icon_url(icon, size = 64):
-    if icon.startswith('//'):
-        icon = 'https:' + icon
-
-    return icon.replace('64x64', f'{size}x{size}')
-
-@st.fragment(run_every="60s")
-def clock_display(column):
-    with column:
-        now = dt.datetime.now()
-
-        st.markdown(f"""
-            <div class="clock-card">
-                <div class="clock-icon">🕒</div>
-                <div>
-                    <div class="clock-time">{now.strftime('%H:%M')}</div>
-                    <div class="clock-date">
-                        {now.strftime('%A, %d %b %Y')}
-                    </div>
-                </div>
-            </div>
-        """, unsafe_allow_html=True)
-
-
-
-def convert_date(date):
-    try:
-        complete_date = date.strftime('%a, %d %b %Y')
-
-        return complete_date
-    
-    except Exception as e:
-        raise ValueError('Incorrect date data type --- date needs to be a datetime object')
+    st.markdown(f'<style>\n{css}\n{theme}\n</style>', unsafe_allow_html=True)
 
 
 

@@ -3,12 +3,12 @@ import pandas as pd
 import requests
 import os 
 from dotenv import load_dotenv
-from app import configuration, convert_date, color_pallete, icon_url
+from library import convert_date, color_pallete, icon_url
 import datetime as dt
 
-load_dotenv()
-configuration()
 
+
+load_dotenv()
 
 KEY = os.getenv('WEATHER_API_KEY')
 CITY = st.session_state['current_city']
@@ -28,35 +28,36 @@ rain_chance = forecast['current']['chance_of_rain']
 precipitation_mm = forecast['current']['precip_mm']
 date = convert_date(dt.datetime.strptime(forecast['date'], '%Y-%m-%d'))
 _, hour = forecast['location']['localtime'].split(" ")
-weather_icon = forecast['forecast']['forecastday'][0]['condition']['icon']
+weather_icon = icon_url(forecast['forecast']['forecastday'][0]['condition']['icon'], 128)
 
 daytime = forecast['current']['is_day']
 sunrise_time = forecast['forecast']['forecastday'][0]['astro']['sunrise']
 sunset_time = forecast['forecast']['forecastday'][0]['astro']['sunset']
 
-
+background_color, card_color, secondary_color, primary_color ,accent_color, text_color, secondary_text_color, border_color, input_color, on_primary = color_pallete(hour)
 
 
 def main():
+    configuration_card()
     if st.button('← Back'):
         st.switch_page('app.py')
 
     
-    with st.container():
+    with st.container(key = 'hero'):
         col1, col2, col3 = st.columns([2,2,1.5])
         with col1:
-            st.header(f'{CITY}')
-            st.subheader(f'{country}')
-            st.markdown(weather_icon)
+            st.markdown(f'## {CITY}')
+            st.caption(f'{country}')
+            st.image(weather_icon, width = 110)
         with col2:
-            st.header(f'{T_current}°C')
-            st.subheader(f'↑{T_max}°C ↓{T_min}°C')
-            st.subheader(f'{state}')
-            st.markdown(f'Feels like {T_feel}°C')
+            st.markdown(f'# {T_current}°C')
+            st.caption(f'↑ {T_max}°C ↓ {T_min}°C')
+            st.markdown(f'### {state}')
+            st.caption(f'Feels like {T_feel}°C')
 
         with col3:
-            st.header(f'{date}')
-            st.subheader(f'{hour}')
+            st.markdown(f'**{date}**')
+            st.markdown(f'**{hour}**')
             with st.container():
                 col1, col2 = st.columns([0.5,2.5])
                 with col1:
@@ -69,37 +70,37 @@ def main():
                         st.markdown('🌄')
 
                 with col2:
-                    st.header('Humidity')
-                    st.subheader(f'{humidity}%')
-                    st.header('Wind')
-                    st.subheader(f'{wind_speed}km/h')
-                    st.header('Chance of rain')
-                    st.subheader(f'{rain_chance}')
+                    st.caption('Humidity')
+                    st.markdown(f'**{humidity}%**')
+                    st.caption('Wind')
+                    st.markdown(f'**{wind_speed}km/h**')
+                    st.caption('Chance of rain')
+                    st.markdown(f'**{rain_chance}%**')
                     if daytime == 1:
                         st.header('Sunset')
                         st.subheader(f'{sunset_time}')
                     else:
-                        st.header('Sunrise')
-                        st.subheader(f'{sunrise_time}')
+                        st.caption('Sunrise')
+                        st.markdown(f'**{sunrise_time}**')
 
     with st.container():
         col = st.columns(5)
         for i in range(6):
             _,time_hour = forecast['forecast']['forecastday'][0]['hour'][i]['time'].split(' ')
-            icon_hour = forecast['forecast']['forecastday'][0]['hour'][i]['condition']['icon']
+            icon_hour = icon_url(forecast['forecast']['forecastday'][0]['hour'][i]['condition']['icon'])
             temp_hour = forecast['forecast']['forecastday'][0]['hour'][i]['temp_c']
             with col[0]:
                 st.markdown(f'{time_hour}')
-                st.markdown(f'{icon_hour}')
+                st.image(icon_hour, widht= 48)
                 st.markdown(f'{temp_hour}°C')
 
 
-    with st.container():
+    with st.container(key='forecast_head'):
         col1, col2 = st.columns([3,1])
         with col1:
-            st.header('5 Day Forecast ☀️')
+            st.markdown('## 5-Day Forecast ☀️')
         with col2:
-            st.headr(f'{CITY}')
+            st.markdown(f'**{CITY}**')
 
     with st.container():
         col = st.columns(5)
@@ -112,11 +113,46 @@ def main():
             day_min_temp = forecast['forecast']['forecastday'][i]['day']['mintem_c']
 
             with col[i]:
-                st.header(f'{day_week}')
-                st.subheader(f'{day_month}')
-                st.markdown(f'{day_icon}')
-                st.markdown(f'{day_temp_curr}')
-                st.markdown(f'{f'↑{day_max_temp}°C ↓{day_min_temp}°C'}')
+                st.markdown(f'### {day_week}')
+                st.caption(f'{day_month}')
+                st.image(day_icon, width=64)
+                st.markdown(f'**{day_temp_curr}**')
+                st.markdown(f'{f'↑ {day_max_temp}°C ↓ {day_min_temp}°C'}')
+
+
+
+def configuration_card():
+    st.set_page_config(
+        page_title="Weather Application ☀️",
+        layout="wide",
+        initial_sidebar_state="collapsed"
+    )
+
+    with open("weather.css", "r", encoding="utf-8") as file:
+        css = file.read()
+
+    theme = f"""
+        :root {{
+            --bg: {background_color};
+            --card: {card_color};
+            --secondary: {secondary_color};
+            --primary: {primary_color};
+            --accent: {accent_color};
+            --text: {text_color};
+            --text2: {secondary_text_color};
+            --border: {border_color};
+            --input: {input_color};
+            --on-primary: {on_primary};
+            --page-bg: {background_color};
+            --panel-bg: {card_color};
+            --panel-border: {border_color};
+            --panel-shadow: 0 14px 38px rgba(15, 23, 42, .12);
+        }}
+    """
+
+
+    st.markdown(f"<style>{theme}{css}</style>", unsafe_allow_html=True)
+
 
 
 

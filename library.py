@@ -1,0 +1,93 @@
+import streamlit as st
+import datetime as dt
+import regex as re
+
+def color_pallete(time: str):
+    try:
+        match = re.fullmatch(r'([01][0-9]|[2][0-3])\:([0-5][0-9])', time)
+        if match:
+            hour = match.group(1)
+        else:
+            raise ValueError('Incorrect time format')
+
+        #Manhã
+        if 6 <= int(hour) <= 11:
+            background_color = '#FFF8E8'
+            card_color = '#FFF3D1'
+            secondary_color = '#FFE6A3' 
+            primary_color = '#E5A12A' 
+            accent_color = '#D48806'  
+            text_color = '#1F2937'   
+            secondary_text_color = '#6B7280'   
+            border_color = '#F3E2B6'  
+            input_color = '#FFFDF5'  
+            on_primary = '#1F2937'
+        
+        #Tarde
+        elif 12 <= int(hour) <= 18:
+            background_color = '#F3F7FF' 
+            card_color = '#EAF2FF'
+            secondary_color = '#C9DCFF' 
+            primary_color = '#477BFA'
+            accent_color = '#2563EB' 
+            text_color = '#1E3A8A'  
+            secondary_text_color = '#64748B'  
+            border_color = '#D7E3FF' 
+            input_color = '#FFFFFF'
+            on_primary = '#FFFFFF'
+        
+        #Noite
+        else:
+            background_color = '#0F172A'  
+            card_color = '#1E293B'
+            secondary_color = '#1E3A5F'  
+            primary_color = '#8EAFFF'
+            accent_color = '#60A5FA'
+            text_color = '#E5E7EB' 
+            secondary_text_color = '#94A3B8' 
+            border_color = '#334155'
+            input_color = '#0B1220' 
+            on_primary = '#0F172A'
+
+        
+        return background_color, card_color, secondary_color, primary_color ,accent_color, text_color, secondary_text_color, border_color, input_color, on_primary 
+
+
+    except Exception as e:
+        raise ValueError('Incorrect time')
+
+
+def icon_url(icon, size = 64):
+    if icon.startswith('//'):
+        icon = 'https:' + icon
+
+    return icon.replace('64x64', f'{size}x{size}')
+
+
+def convert_date(date):
+    try:
+        complete_date = date.strftime('%a, %d %b %Y')
+
+        return complete_date
+    
+    except Exception as e:
+        raise ValueError('Incorrect date data type --- date needs to be a datetime object')
+
+
+@st.fragment(run_every="60s")
+def clock_display(column):
+    with column:
+        now = dt.datetime.now()
+
+        st.markdown(f"""
+            <div class="clock-card">
+                <div class="clock-icon">🕒</div>
+                <div>
+                    <div class="clock-time">{now.strftime('%H:%M')}</div>
+                    <div class="clock-date">
+                        {now.strftime('%A, %d %b %Y')}
+                    </div>
+                </div>
+            </div>
+        """, unsafe_allow_html=True)
+
