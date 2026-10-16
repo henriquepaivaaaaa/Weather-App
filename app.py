@@ -82,7 +82,7 @@ def main():
             min_temp = weather_info['forecast']['forecastday'][0]['day']['mintemp_c']
             state = weather_info['current']['condition']['code']
             actual_state = weather_info['current']['condition']['text']
-            icon = weather_info['current']['condition']['icon']
+            icon = icon_url(weather_info['current']['condition']['icon'])
             daytime = weather_info['current']['is_day']
         
             
@@ -248,7 +248,13 @@ def color_pallete(time: str):
     except Exception as e:
         raise ValueError('Incorrect time')
     
-    
+
+
+def icon_url(icon, size = 64):
+    if icon.startswith('//'):
+        icon = 'https:' + icon
+
+    return icon.replace('64x64', f'{size}x{size}')
 
 @st.fragment(run_every="60s")
 def clock_display(column):

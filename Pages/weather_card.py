@@ -3,7 +3,7 @@ import pandas as pd
 import requests
 import os 
 from dotenv import load_dotenv
-from app import configuration, convert_date, color_pallete
+from app import configuration, convert_date, color_pallete, icon_url
 import datetime as dt
 
 load_dotenv()
@@ -26,13 +26,13 @@ humidity = forecast['current']['humidity']
 wind_speed = forecast['current']['wind_kph']
 rain_chance = forecast['current']['chance_of_rain']
 precipitation_mm = forecast['current']['precip_mm']
-date = convert_date(dt.datetime.strptime(forecast['Date'], '%Y-%m-%d'))
+date = convert_date(dt.datetime.strptime(forecast['date'], '%Y-%m-%d'))
 _, hour = forecast['location']['localtime'].split(" ")
 weather_icon = forecast['forecast']['forecastday'][0]['condition']['icon']
 
 daytime = forecast['current']['is_day']
-sunrise_time = forecast['forecast']['astro']['sunrise']
-sunset_time = forecast['forecast']['astro']['sunset']
+sunrise_time = forecast['forecast']['forecastday'][0]['astro']['sunrise']
+sunset_time = forecast['forecast']['forecastday'][0]['astro']['sunset']
 
 
 
@@ -106,7 +106,7 @@ def main():
         for i in range(6):
             day_week = dt.datetime.strptime(forecast['forecast']['forecastday'][i]['date'], '%Y-%m-%d').strftime('%a')
             day_month = dt.datetime.strptime(forecast['forecast']['forecastday'][i]['date'], '%Y-%m-%d').strftime('%d %b')
-            day_icon = forecast['forecast']['forecastday'][i]['day']['condition']['icon']
+            day_icon = icon_url(forecast['forecast']['forecastday'][i]['day']['condition']['icon'])
             day_temp_curr = forecast['forecast']['forecastday'][i]['day']['avgtemp_c']
             day_max_temp = forecast['forecast']['forecastday'][i]['day']['maxtemp_c']
             day_min_temp = forecast['forecast']['forecastday'][i]['day']['mintem_c']
