@@ -66,11 +66,7 @@ def main():
             if not city.isalpha():
                 raise ValueError('The city name can only have letters')
 
-            st.session_state['current_city'] = city.replace(' ', '+')
-
-
-            st.warning(f'Before switching: {st.session_state.get("current_city")}')
-            st.switch_page('Pages/weather_card.py')
+            st.switch_page('Pages/weather_card.py', query_params={'current_city' : city})
 
         except Exception as e:
             st.warning(f'{e}')

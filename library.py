@@ -91,3 +91,27 @@ def clock_display(column):
             </div>
         """, unsafe_allow_html=True)
 
+
+@st.fragment(run_every = "60s")
+def hourly_forecast_display(forecast, col):
+    with st.container():
+        #col = st.columns(5)
+        _,hour = forecast['location']['localtime'].split(' ')
+        local_hour = dt.datetime.strptime(hour, '%H:%M').strftime('%H')
+        pos = int(local_hour) + 1
+        j = 0
+        i = 0
+        while i < 5:
+            if pos == len(forecast['forecast']['forecastday'][0]['hour']):
+                pos = 0
+                j = 1
+            _,time_hour = forecast['forecast']['forecastday'][j]['hour'][pos]['time'].split(' ')
+            icon_hour = icon_url(forecast['forecast']['forecastday'][j]['hour'][pos]['condition']['icon'])
+            temp_hour = forecast['forecast']['forecastday'][j]['hour'][pos]['temp_c']
+            with col[i]:
+                st.markdown(f'{time_hour}')
+                st.image(icon_hour, width= 48)
+                st.markdown(f'{temp_hour}°C')
+
+            pos += 1
+            i += 1

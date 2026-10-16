@@ -3,7 +3,7 @@ import pandas as pd
 import requests
 import os 
 from dotenv import load_dotenv
-from library import convert_date, color_pallete, icon_url
+from library import convert_date, color_pallete, icon_url, hourly_forecast_display
 import datetime as dt
 
 
@@ -11,12 +11,9 @@ import datetime as dt
 load_dotenv()
 
 KEY = os.getenv('WEATHER_API_KEY')
-CITY = st.session_state.get('current_city')
+CITY = st.query_params.get('current_city').replace(' ','+')
 
-if not CITY: 
-    st.warning('Define a current city !')
-    st.stop()
-
+    
 forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={CITY}&days=5&aqi=no&alerts=no').json()
 
 country = forecast['location']['country']
@@ -43,7 +40,7 @@ background_color, card_color, secondary_color, primary_color ,accent_color, text
 
 def main():
     configuration_card()
-    with st.container('weather-back-row'):
+    with st.container():#'weather-back-row'):
         if st.button('← Back'):
             st.switch_page('app.py')
 
@@ -88,17 +85,11 @@ def main():
                         st.caption('Sunrise')
                         st.markdown(f'**{sunrise_time}**')
 
-    with st.container():
-        col = st.columns(5)
-        for i in range(6):
-            _,time_hour = forecast['forecast']['forecastday'][0]['hour'][i]['time'].split(' ')
-            icon_hour = icon_url(forecast['forecast']['forecastday'][0]['hour'][i]['condition']['icon'])
-            temp_hour = forecast['forecast']['forecastday'][0]['hour'][i]['temp_c']
-            with col[0]:
-                st.markdown(f'{time_hour}')
-                st.image(icon_hour, width= 48)
-                st.markdown(f'{temp_hour}°C')
 
+    colunas = st.columns(5)
+
+    #Hourly
+    hourly_forecast_display(forecast, colunas)
 
     with st.container(key='forecast_head'):
         col1, col2 = st.columns([3,1])
