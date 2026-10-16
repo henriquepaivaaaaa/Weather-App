@@ -3,7 +3,7 @@ import pandas as pd
 import requests
 import os 
 from dotenv import load_dotenv
-from app import configuration, convert_date
+from app import configuration, convert_date, color_pallete
 import datetime as dt
 
 load_dotenv()
