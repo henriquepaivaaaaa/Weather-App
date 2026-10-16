@@ -11,13 +11,17 @@ import datetime as dt
 load_dotenv()
 
 KEY = os.getenv('WEATHER_API_KEY')
-CITY = st.session_state['current_city']
+CITY = st.session_state.get('current_city')
+
+if not CITY: 
+    st.warning('Define a current city !')
+    st.stop()
 
 forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={CITY}&days=5&aqi=no&alerts=no').json()
 
 country = forecast['location']['country']
 
-state = forecast['forecast']['forecastday'][0]['condition']['text']
+state = forecast['forecast']['forecastday'][0]['day']['condition']['text']
 T_current = forecast['current']['temp_c']
 T_feel = forecast['current']['feelslike_c']
 T_max = forecast['forecast']['forecastday'][0]['day']['maxtemp_c']
@@ -26,9 +30,9 @@ humidity = forecast['current']['humidity']
 wind_speed = forecast['current']['wind_kph']
 rain_chance = forecast['current']['chance_of_rain']
 precipitation_mm = forecast['current']['precip_mm']
-date = convert_date(dt.datetime.strptime(forecast['date'], '%Y-%m-%d'))
+date = convert_date(dt.datetime.strptime(forecast['forecast']['forecastday'][0]['date'], '%Y-%m-%d'))
 _, hour = forecast['location']['localtime'].split(" ")
-weather_icon = icon_url(forecast['forecast']['forecastday'][0]['condition']['icon'], 128)
+weather_icon = icon_url(forecast['forecast']['forecastday'][0]['day']['condition']['icon'], 128)
 
 daytime = forecast['current']['is_day']
 sunrise_time = forecast['forecast']['forecastday'][0]['astro']['sunrise']
@@ -39,10 +43,11 @@ background_color, card_color, secondary_color, primary_color ,accent_color, text
 
 def main():
     configuration_card()
-    if st.button('← Back'):
-        st.switch_page('app.py')
+    with st.container('weather-back-row'):
+        if st.button('← Back'):
+            st.switch_page('app.py')
 
-    
+    city_display = CITY.replace('+', ' ')
     with st.container(key = 'hero'):
         col1, col2, col3 = st.columns([2,2,1.5])
         with col1:
@@ -91,7 +96,7 @@ def main():
             temp_hour = forecast['forecast']['forecastday'][0]['hour'][i]['temp_c']
             with col[0]:
                 st.markdown(f'{time_hour}')
-                st.image(icon_hour, widht= 48)
+                st.image(icon_hour, width= 48)
                 st.markdown(f'{temp_hour}°C')
 
 
@@ -104,13 +109,13 @@ def main():
 
     with st.container():
         col = st.columns(5)
-        for i in range(6):
+        for i in range(5):
             day_week = dt.datetime.strptime(forecast['forecast']['forecastday'][i]['date'], '%Y-%m-%d').strftime('%a')
             day_month = dt.datetime.strptime(forecast['forecast']['forecastday'][i]['date'], '%Y-%m-%d').strftime('%d %b')
             day_icon = icon_url(forecast['forecast']['forecastday'][i]['day']['condition']['icon'])
             day_temp_curr = forecast['forecast']['forecastday'][i]['day']['avgtemp_c']
             day_max_temp = forecast['forecast']['forecastday'][i]['day']['maxtemp_c']
-            day_min_temp = forecast['forecast']['forecastday'][i]['day']['mintem_c']
+            day_min_temp = forecast['forecast']['forecastday'][i]['day']['mintemp_c']
 
             with col[i]:
                 st.markdown(f'### {day_week}')

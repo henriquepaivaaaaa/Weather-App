@@ -55,7 +55,7 @@ def main():
         col1, col2 = st.columns([5,1], gap = 'small', vertical_alignment='center')
 
         with col1:
-            city = st.text_input('Search City', placeholder = '🔍 Search for a city! Do not include hifens nor pontuation ! Dont add spaces in front or before the city name', label_visibility = 'collapsed')
+            city = st.text_input('Search City', placeholder = '🔍 Search for a city ...', label_visibility = 'collapsed')
         with col2:
             submitted = st.form_submit_button('🔍', shortcut = 'Enter', use_container_width = True)
 
@@ -68,6 +68,8 @@ def main():
 
             st.session_state['current_city'] = city.replace(' ', '+')
 
+
+            st.warning(f'Before switching: {st.session_state.get("current_city")}')
             st.switch_page('Pages/weather_card.py')
 
         except Exception as e:
@@ -126,19 +128,22 @@ def main():
                             f'''<div class="city-meta">
                                 <div class="city-name">{FAVORITE_CITY[i].replace('+', ' ')}</div>
                                 <div class="city-country">{FAVORITE_COUNTRY[FAVORITE_CITY[i]]}</div>
-                                <div class="city-condition">{actual_state}</div>
                             </div>''',
                             unsafe_allow_html=True
                         )
 
 
                     with st.container(key = f'current_{i}'):
-                        icon_col, temp_col = st.columns([1,2], vertical_alignment='center', gap = 'small')
-                        with icon_col:
-                            st.image(icon, width = 46)
-                        with temp_col: 
-                            st.markdown(f'<div class="city-temperature">{curr_temp:.1f}°C</div>', unsafe_allow_html=True)
-
+                        st.markdown(
+                            f'''<div class="city-current-row">
+                                <img class="city-weather-icon" src="{icon}" alt="Weather icon">
+                                <div class="city-weather-text">
+                                    <div class="city-temperature">{curr_temp:.1f}°C</div>
+                                    <div class="city-condition">{actual_state}</div>
+                                </div>
+                            </div>''',
+                            unsafe_allow_html=True
+                        )
                     with st.container(key = f'range_{i}'):
                         max_col, min_col = st.columns(2, gap = 'small')
                         with max_col:
