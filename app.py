@@ -106,14 +106,12 @@ def main():
                     st.header(f'{FAVORITE_CITY[i]}')
                     st.subheader(f'{FAVORITE_COUNTRY[FAVORITE_CITY[i]]}')
                     st.write(actual_state)
-                    st.write(icon)
+                    st.image(icon)
                     st.write(f'{curr_temp}°C')
                     st.write(f'↑ {max_temp}°C')
                     st.write(f'↓ {min_temp}°C')
             
     
-
-
 
 
 
