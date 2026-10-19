@@ -11,11 +11,10 @@ import pycountry
 from library import color_pallete, icon_url, clock_display, validate_string, found_correct_location, country_flag
 
 
-country = pycountry.countries.get()
-
 TODAY = dt.datetime.now()
-COUNTRIES = {f'{country_flag(country.alpha_2)} {country.alpha_2}' : country.name for country in pycountry.countries} 
-
+COUNTRIES = []
+for country in pycountry.countries:
+    COUNTRIES.append(f'{country_flag(country.alpha_2)} {country.name}')
 
 FAVORITE_COUNTRY = {'Paris' : 'France', 'New+York' : 'United States', 'Rome' : 'Italy', 'London' : 'United Kingdom', 'Tokyo': 'Japan'}
 FAVORITE_CITY = ['Paris', 'New+York', 'Rome', 'London', 'Tokyo']
@@ -59,7 +58,7 @@ def main():
             city = st.text_input('Search City', placeholder = '🔍 Search for a city ...', label_visibility = 'collapsed').strip()
           
         with col2:
-            selected_country = COUNTRIES[st.selectbox('Select a country', options = COUNTRIES.keys())]
+            _,selected_country = st.selectbox('Select a country', options = COUNTRIES, accept_new_options= False).split(' ', 1)
             submitted = st.form_submit_button('🔍', shortcut = 'Enter', use_container_width = True)
 
 
@@ -67,19 +66,20 @@ def main():
     if selected_country and submitted:
         try:
             if not validate_string(city):
-                st.warning('Incorrect city format, the city can only be composed of letters, spaces and hifens')
-
-            correct_location, warning = found_correct_location(KEY, city, selected_country)
-            
-            if correct_location:
-                st.switch_page('Pages/weather_card.py', query_params={'current_city' : city})
+                st.warning('city name not valid')
+                
             else:
-                st.warning(f'{warning}')
+                correct_location, warning = found_correct_location(KEY, city, selected_country)
+            
+                if correct_location:
+                    st.switch_page('Pages/weather_card.py', query_params={'current_city' : city})
+                else:
+                    st.warning(f'{warning}')
                 
         except Exception as e:
             st.warning(f'{e}')
-    else:
-        st.warning('Please fill all the fields !')
+           
+    
         
 
     st.divider()

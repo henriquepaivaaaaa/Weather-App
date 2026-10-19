@@ -98,9 +98,19 @@ def validate_string(word: str):
 def found_correct_location(KEY, city, country):
     try:
         location = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : city, 'aqi' : 'no'}, timeout = 10).json()
-        cityy = location['location']['name']
-        countryy = location['location']['country']
+        if location.get('error', {}):
+            return False, 'No matching location found.'
 
+        else:
+            cityy = location['location']['name']
+            countryy = location['location']['country']
+            location_country = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : f'{city}, {country}', 'aqi' : 'no'}, timeout = 10).json()
+                        
+            if location_country.get('location', {}).get('name') == cityy and location_country.get('location', {}).get('country') == countryy:
+                return True, ''
+            else:
+                return False, 'No matching location found.'
+            
     except requests.exceptions.ConnectionError:
         raise ValueError('No internet connection, please check your connection')
 
@@ -112,15 +122,10 @@ def found_correct_location(KEY, city, country):
     except requests.exceptions.RequestException as e:
         raise ValueError(f'Request failed: {e}')
     
-    if location.get('error', {}):
-        return False, f"{location['error']['message']}"
 
-    else:
-        location_country = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : f'{city}, {country}', 'aqi' : 'no'}, timeout = 10).json()
-        if location_country.get('location', {}).get('name') == cityy and location_country.get('location', {}).get('country') == countryy:
-            return True, ''
-        else:
-            return False, 'No matching location found.'
+    
+        
+            
 
 def country_flag(code):
     return "".join(
