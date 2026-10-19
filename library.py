@@ -1,6 +1,8 @@
 import streamlit as st
 import datetime as dt
 import regex as re
+import requests
+import pycountry
 
 def color_pallete(time: str):
     try:
@@ -73,6 +75,58 @@ def convert_date(date):
     except Exception as e:
         raise ValueError('Incorrect date data type --- date needs to be a datetime object')
 
+
+def validate_string(word: str):
+    #checks if the string is composed of only letters from the alphabet and spaces
+    try:
+        i = len(word) - 1
+        is_word = True
+
+        while i >= 0:
+            if word[i].isalpha() or word[i] == ' ':
+                i -= 1
+                continue
+            else:
+                is_word = False
+                break
+
+        return is_word
+    except TypeError:
+       raise TypeError('Incorrect format, a city name is composed of letters not numbers!')
+
+
+def found_correct_location(KEY, city, country):
+    try:
+        location = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : city, 'aqi' : 'no'}, timeout = 10).json()
+        cityy = location['location']['name']
+        countryy = location['location']['country']
+
+    except requests.exceptions.ConnectionError:
+        raise ValueError('No internet connection, please check your connection')
+
+    
+    except requests.exceptions.Timeout:
+        raise ValueError('The request timedout, please try again')
+
+    
+    except requests.exceptions.RequestException as e:
+        raise ValueError(f'Request failed: {e}')
+    
+    if location.get('error', {}):
+        return False, f"{location['error']['message']}"
+
+    else:
+        location_country = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : f'{city}, {country}', 'aqi' : 'no'}, timeout = 10).json()
+        if location_country.get('location', {}).get('name') == cityy and location_country.get('location', {}).get('country') == countryy:
+            return True, ''
+        else:
+            return False, 'No matching location found.'
+
+def country_flag(code):
+    return "".join(
+        chr(ord(char) + 127397)
+        for char in code.upper()
+    )
 
 @st.fragment(run_every="60s")
 def clock_display(column):

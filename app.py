@@ -7,13 +7,14 @@ from dotenv import load_dotenv
 from pathlib import Path
 import base64 
 import regex as re
-from library import color_pallete, icon_url, clock_display
+import pycountry
+from library import color_pallete, icon_url, clock_display, validate_string, found_correct_location, country_flag
 
 
-
+country = pycountry.countries.get()
 
 TODAY = dt.datetime.now()
-
+COUNTRIES = {f'{country_flag(country.alpha_2)} {country.alpha_2}' : country.name for country in pycountry.countries} 
 
 
 FAVORITE_COUNTRY = {'Paris' : 'France', 'New+York' : 'United States', 'Rome' : 'Italy', 'London' : 'United Kingdom', 'Tokyo': 'Japan'}
@@ -55,22 +56,31 @@ def main():
         col1, col2 = st.columns([5,1], gap = 'small', vertical_alignment='center')
 
         with col1:
-            city = st.text_input('Search City', placeholder = '🔍 Search for a city ...', label_visibility = 'collapsed')
+            city = st.text_input('Search City', placeholder = '🔍 Search for a city ...', label_visibility = 'collapsed').strip()
+          
         with col2:
+            selected_country = COUNTRIES[st.selectbox('Select a country', options = COUNTRIES.keys())]
             submitted = st.form_submit_button('🔍', shortcut = 'Enter', use_container_width = True)
 
 
    
-    if submitted and city.strip():
+    if selected_country and submitted:
         try:
-            if not city.isalpha():
-                raise ValueError('The city name can only have letters')
+            if not validate_string(city):
+                st.warning('Incorrect city format, the city can only be composed of letters, spaces and hifens')
 
-            st.switch_page('Pages/weather_card.py', query_params={'current_city' : city})
-
+            correct_location, warning = found_correct_location(KEY, city, selected_country)
+            
+            if correct_location:
+                st.switch_page('Pages/weather_card.py', query_params={'current_city' : city})
+            else:
+                st.warning(f'{warning}')
+                
         except Exception as e:
             st.warning(f'{e}')
-
+    else:
+        st.warning('Please fill all the fields !')
+        
 
     st.divider()
 
@@ -89,7 +99,7 @@ def main():
 
         for i in range(5):
         
-            weather_info = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={FAVORITE_CITY[i]}&days=1&aqi=no&alerts=no').json()
+            weather_info = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : FAVORITE_CITY[i], 'days' : 1, 'aqi' : 'no', 'alerts' : 'no'}, timeout = 10).json()
         
             curr_temp = weather_info['current']['temp_c']
             max_temp = weather_info['forecast']['forecastday'][0]['day']['maxtemp_c']

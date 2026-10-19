@@ -11,10 +11,10 @@ import datetime as dt
 load_dotenv()
 
 KEY = os.getenv('WEATHER_API_KEY')
-CITY = st.query_params.get('current_city').replace(' ','+')
+CITY = st.query_params.get('current_city')
 
     
-forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json?key={KEY}&q={CITY}&days=5&aqi=no&alerts=no').json()
+forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : CITY, 'days' : 5, 'aqi' : 'no', 'alerts' : 'no'}, timeout = 10).json()
 
 country = forecast['location']['country']
 
