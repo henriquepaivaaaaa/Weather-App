@@ -81,16 +81,25 @@ def validate_string(word: str):
     try:
         i = len(word) - 1
         is_word = True
+        letter_count = 0
 
         while i >= 0:
-            if word[i].isalpha() or word[i] == ' ':
+            if word[i].isalpha():
+                i -= 1
+                letter_count += 1
+                continue
+            elif word[i] == ' ':
                 i -= 1
                 continue
             else:
                 is_word = False
                 break
 
+        if letter_count == 0:
+            is_word = False
+        
         return is_word
+    
     except TypeError:
        raise TypeError('Incorrect format, a city name is composed of letters not numbers!')
 
