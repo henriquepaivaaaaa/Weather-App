@@ -406,6 +406,56 @@
 
 
 /* =====================================================================
+   MENU: more breathing room (scoped to the menu page only)
+   ===================================================================== */
+[data-testid="stMainBlockContainer"]:has(.st-key-app_header) {
+    padding: 1.9rem 1.8rem 2.1rem !important;
+}
+[data-testid="stMainBlockContainer"]:has(.st-key-app_header) > [data-testid="stVerticalBlock"] {
+    gap: 1.5rem !important;
+}
+[data-testid="stMainBlockContainer"]:has(.st-key-app_header) hr {
+    margin: .9rem 0 1.1rem !important;
+}
+
+/* header: title / date pill / clock */
+.st-key-app_header { gap: 1rem !important; }
+.st-key-app_header [data-testid="stHorizontalBlock"] { gap: 1.2rem !important; }
+.st-key-app_header [data-testid="stColumn"] > [data-testid="stVerticalBlock"] { gap: 0 !important; }
+/* space between the title and the date pill (set on the wrapper so nothing can override it) */
+.st-key-app_header [data-testid="stElementContainer"]:has(.date-pill) {
+    margin-top: 1.5rem !important;
+}
+.st-key-app_header .date-pill { margin-top: 0 !important; }
+.date-pill {
+    display: inline-block;
+    padding: .55rem .9rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--input) 85%, transparent);
+    color: var(--text);
+    font-size: .9rem;
+    font-weight: 600;
+}
+.clock-card { padding: .8rem 1rem; }
+
+/* search form */
+[data-testid="stForm"] [data-testid="stHorizontalBlock"] { gap: 1.2rem !important; }
+[data-testid="stForm"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] { gap: .9rem !important; }
+
+/* popular cities */
+.popular-section-heading { gap: .45rem; margin: .2rem 0 1.1rem; }
+.st-key-popular_cities { margin-top: .8rem !important; }
+.st-key-popular_cities [data-testid="stHorizontalBlock"] { gap: .7rem !important; }
+[class*="st-key-city_"] { min-height: 390px !important; }
+[class*="st-key-city_"] > [data-testid="stVerticalBlock"] {
+    min-height: 388px !important;
+    gap: .9rem !important;
+}
+[class*="st-key-info_"] { padding: .75rem .7rem 0 !important; }
+[class*="st-key-range_"] { bottom: 1.6rem !important; }
+
+/* =====================================================================
    WEATHER CARD PAGE
    ===================================================================== */
 
@@ -637,7 +687,16 @@
     display: flex;
     justify-content: center;
 }
-.st-key-hourly [data-testid="stImage"] { display: flex; justify-content: center; }
+.st-key-hourly [data-testid="stImage"] {
+    display: flex;
+    justify-content: center;
+    width: 38px !important;
+    margin: .2rem 0 .1rem;
+}
+.st-key-hourly [data-testid="stImage"] img {
+    width: 100% !important;
+    height: auto !important;
+}
 .st-key-hourly [data-testid="stMarkdownContainer"] p { text-align: center; }
 .st-key-hourly [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:nth-child(1) p {
     color: var(--text2);
@@ -692,7 +751,7 @@
     .wx-main { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
     .wx-now { justify-content: center; }
     .st-key-hourly { padding: .65rem .25rem !important; }
-    .st-key-hourly [data-testid="stImage"] img { width: 36px !important; }
+    .st-key-hourly [data-testid="stImage"] { width: 32px !important; }
     .st-key-forecast { padding: .85rem .55rem !important; }
     .wx-days { gap: .3rem; }
     .wx-day { padding: .6rem .1rem .7rem; border-radius: 12px; }

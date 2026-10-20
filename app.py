@@ -43,7 +43,8 @@ def main():
         with col1_cont1:
             st.markdown('## Weather Application ☀️')
             
-            date = st.date_input('Choose a date 🗓️',format = 'YYYY-MM-DD', value = dt.date.today(), width = 180)
+            date = dt.date.today()
+            st.markdown(f'<div class = "date-pill"> 🗓️ {date.strftime("%A, %d/%m/%y")}</div>', unsafe_allow_html = True)
 
         clock_display(col2_cont2)             
         
@@ -72,7 +73,7 @@ def main():
                 correct_location, warning = found_correct_location(KEY, city, selected_country)
             
                 if correct_location:
-                    st.switch_page('Pages/weather_card.py', query_params={'current_city' : city, 'current_country' : selected_country, 'current_date' : date})
+                    st.switch_page('Pages/weather_card.py', query_params={'current_city' : city, 'current_country' : selected_country})
                 else:
                     st.warning(f'{warning}')
                 
@@ -178,7 +179,6 @@ def configuration():
         background_name = 'night_time.jpg'
         overlay = 'linear-gradient(180deg, rgba(5,15,35,.16), rgba(5,15,35,.28))'
 
-    # Background images can remain in Imagens/ or static/Imagens/.
     image_path = Path('Imagens') / background_name
     if not image_path.is_file():
         image_path = Path('static') / 'Imagens' / background_name
