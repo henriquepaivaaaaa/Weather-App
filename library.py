@@ -138,6 +138,20 @@ def country_flag(code):
         for char in code.upper()
     )
 
+
+def stat_html(icon, label, value):
+    return (f'<div class="wx-stat"><span class="wx-stat-ico">{icon}</span>'
+            f'<div><div class="wx-stat-label">{label}</div>'
+            f'<div class="wx-stat-value">{value}</div></div></div>')
+
+
+def _svg(paths):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>')
+
+
+
+
 @st.fragment(run_every="60s")
 def clock_display(column):
     with column:
