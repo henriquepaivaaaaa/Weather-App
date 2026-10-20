@@ -13,7 +13,7 @@ load_dotenv()
 KEY = os.getenv('WEATHER_API_KEY')
 CITY = st.query_params.get('current_city')
 COUNTRY = st.query_params.get('current_country')
-
+DATE = st.query_params.get('current_date')
     
 forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : f'{CITY}, {COUNTRY}', 'days' : 5, 'aqi' : 'no', 'alerts' : 'no'}, timeout = 10).json()
 
