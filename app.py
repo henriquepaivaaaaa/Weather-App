@@ -72,7 +72,7 @@ def main():
                 correct_location, warning = found_correct_location(KEY, city, selected_country)
             
                 if correct_location:
-                    st.switch_page('Pages/weather_card.py', query_params={'current_city' : city})
+                    st.switch_page('Pages/weather_card.py', query_params={'current_city' : city, 'current_country' : selected_country})
                 else:
                     st.warning(f'{warning}')
                 

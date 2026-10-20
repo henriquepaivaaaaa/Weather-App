@@ -2,7 +2,7 @@ import streamlit as st
 import datetime as dt
 import regex as re
 import requests
-import pycountry
+
 
 def color_pallete(time: str):
     try:
@@ -131,10 +131,6 @@ def found_correct_location(KEY, city, country):
     except requests.exceptions.RequestException as e:
         raise ValueError(f'Request failed: {e}')
     
-
-    
-        
-            
 
 def country_flag(code):
     return "".join(

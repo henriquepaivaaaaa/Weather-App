@@ -12,9 +12,10 @@ load_dotenv()
 
 KEY = os.getenv('WEATHER_API_KEY')
 CITY = st.query_params.get('current_city')
+COUNTRY = st.query_params.get('current_country')
 
     
-forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : CITY, 'days' : 5, 'aqi' : 'no', 'alerts' : 'no'}, timeout = 10).json()
+forecast = requests.get(f'http://api.weatherapi.com/v1/forecast.json', params = {'key' : KEY, 'q' : f'{CITY}, {COUNTRY}', 'days' : 5, 'aqi' : 'no', 'alerts' : 'no'}, timeout = 10).json()
 
 country = forecast['location']['country']
 
@@ -49,7 +50,7 @@ def main():
         col1, col2, col3 = st.columns([2,2,1.5])
         with col1:
             st.markdown(f'## {CITY}')
-            st.caption(f'{country}')
+            st.caption(f'{COUNTRY}')
             st.image(weather_icon, width = 110)
         with col2:
             st.markdown(f'# {T_current}°C')
