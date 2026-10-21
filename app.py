@@ -41,15 +41,9 @@ def main():
         with col1_cont1:
             st.markdown('## Weather Application ☀️')
             
-            date = dt.date.today()
-            st.markdown(f'<div class = "date-pill"> 🗓️ {date.strftime("%A, %d/%m/%y")}</div>', unsafe_allow_html = True)
-
         clock_display(col2_cont2)             
         
 
-    #st.session_state['date'] = date
-
-    
     with st.form("Search city"):
         col1, col2 = st.columns([5,1], gap = 'small', vertical_alignment='center')
 
