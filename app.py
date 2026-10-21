@@ -1,12 +1,10 @@
 import streamlit as st
-import pandas as pd 
 import datetime as dt
 import requests
 import os 
 from dotenv import load_dotenv
 from pathlib import Path
 import base64 
-import regex as re
 import pycountry
 from library import color_pallete, icon_url, clock_display, validate_string, found_correct_location, country_flag
 
